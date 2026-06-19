@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>🏠 House Tour</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --super: #7c3aed;
+      --fav: #d97706;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --green: #16a34a;
+      --bg: #f5f6f8;
+    }
+    body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: #111; font-size: 15px; }
+
+    /* ── HEADER ── */
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 20px 16px 16px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.8rem; color: #9ca3af; margin-top: 3px; }
+    .header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .btn-master {
+      flex-shrink: 0;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* ── AREA ── */
+    .area { padding: 0 0 8px; }
+    .area-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 10px;
+      background: #fff;
+      border-top: 3px solid #e5e7eb;
+      margin-top: 12px;
+      gap: 12px;
+    }
+    .area-header h2 { font-size: 1.05rem; font-weight: 700; }
+    .area-note { font-size: 0.75rem; color: #6b7280; display: block; margin-top: 2px; }
+    .btn-route {
+      flex-shrink: 0;
+      background: #f3f4f6;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* ── CARDS ── */
+    .cards { display: flex; flex-direction: column; gap: 0; }
+
+    .card {
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .card.visited { opacity: 0.45; }
+    .card.super { border-left: 4px solid var(--super); }
+    .card:not(.super) { border-left: 4px solid var(--fav); }
+
+    /* visited checkbox */
+    .check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px 6px;
+      cursor: pointer;
+    }
+    .check-wrap input[type="checkbox"] {
+      width: 20px; height: 20px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-label { font-size: 0.78rem; color: #6b7280; font-weight: 500; }
+
+    /* photo */
+    .photo-wrap { position: relative; height: 200px; background: #f3f4f6; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .no-photo { display: flex; align-items: center; justify-content: center; height: 100%; color: #aaa; font-size: 0.85rem; }
+    .badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { padding: 3px 9px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; }
+    .badge-super { background: #ede9fe; color: #5b21b6; }
+    .badge-fav   { background: #fef3c7; color: #92400e; }
+    .open        { background: #dbeafe; color: #1d4ed8; }
+
+    /* body */
+    .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+    .open-house { font-size: 0.82rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; padding: 5px 10px; border-radius: 6px; }
+    .price { font-size: 1.3rem; font-weight: 700; }
+    .addr-line { display: flex; flex-direction: column; gap: 1px; }
+    .addr { font-size: 0.95rem; font-weight: 600; color: #1a1a2e; }
+    .city-tag { font-size: 0.78rem; color: #6b7280; }
+    .stats { font-size: 0.85rem; color: #374151; }
+    .ppsf { font-size: 0.78rem; color: #9ca3af; margin-left: 4px; }
+    .desc { font-size: 0.8rem; color: #6b7280; line-height: 1.5; }
+    .notes { font-size: 0.82rem; background: #f9fafb; padding: 7px 10px; border-radius: 6px; border-left: 3px solid #6366f1; color: #374151; }
+
+    .actions { display: flex; gap: 8px; margin-top: 4px; }
+    .btn-map {
+      flex: 1;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-rf {
+      background: var(--red);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    footer { text-align: center; padding: 32px 16px; color: #9ca3af; font-size: 0.75rem; }
+
+    /* desktop: 2-col cards */
+    @media (min-width: 640px) {
+      .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #f0f0f0; }
+      .card { border-bottom: none; }
+    }
+    @media (min-width: 960px) {
+      .cards { grid-template-columns: 1fr 1fr 1fr; }
+      .area-header, .area { max-width: 1200px; margin-left: auto; margin-right: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <h1>🏠 House Tour</h1>
+      <p>June 19, 2026 · 19 stops from South Bay</p>
+    </div>
+    <a class="btn-master" href="https://www.google.com/maps/dir/Sunnyvale,CA/1121+Giannitsa+Ter,+Sunnyvale,+CA+94089/345+Orchard+Ave,+Sunnyvale,+CA+94085/2822+Montair+Pl,+Union+City,+CA+94587/34905+Limestone+Ct,+Union+City,+CA+94587/34777+Klondike+Ct,+Union+City,+CA+94587/32767+Hilmar+St,+Union+City,+CA+94587/2850+Montair+Way,+Union+City,+CA+94587/4625+Ruth+Way,+Union+City,+CA+94587/4780+Cabello+St,+Union+City,+CA+94587/34907+Limestone+Ct,+Union+City,+CA+94587/410+Monaco+Ave,+Union+City,+CA+94587/34341+Sandburg+Dr,+Union+City,+CA+94587/2977+Miraloma+Way,+Union+City,+CA+94587/4311+Fellows+St,+Union+City,+CA+94587/14+Viento+Dr,+Fremont,+CA+94536/33866+Juliet+Cir,+Fremont,+CA+94555/38075+Stenhammer+Dr,+Fremont,+CA+94536/55+Buena+Vista+Rd,+South+San+Francisco,+CA+94080/356+View+Point+Ct,+Pacifica,+CA+94044" target="_blank">🗺 Full Route</a>
+  </div>
+</header>
+
+
+<section class="area">
+  <div class="area-header">
+    <div>
+      <h2>Sunnyvale</h2>
+      <span class="area-note">📍 Start here — local</span>
+    </div>
+    <a class="btn-route" href="https://www.google.com/maps/dir/1121+Giannitsa+Ter,+Sunnyvale,+CA+94089/345+Orchard+Ave,+Sunnyvale,+CA+94085" target="_blank">🗺 Route (2)</a>
+  </div>
+  <div class="cards">
+<div class="card" id="card-l22">
+  <label class="check-wrap" for="l22">
+    <input type="checkbox" id="l22" onchange="toggle('l22')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/bigphoto/559/ML82048559_0.jpg" alt="1121 Giannitsa Ter" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sun Jun 21, 1:30–5:00pm</div>
+    <div class="price">$1,539,000</div>
+    <div class="addr-line">
+      <span class="addr">1121 Giannitsa Ter</span>
+      <span class="city-tag">Sunnyvale 94089</span>
+    </div>
+    <div class="stats">4bd · 3.5ba · 1,749 sqft <span class="ppsf">$880/sqft</span></div>
+    <p class="desc">PUD townhome. Double primary suites, in-unit laundry, A/C. Ground level suite ideal for guests/rental. Chef's kitchen with Silestone quartz,…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=1121+Giannitsa+Ter,+Sunnyvale,+CA+94089" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Sunnyvale/1121-Giannitsa-Ter-94089/home/168867965" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l24">
+  <label class="check-wrap" for="l24">
+    <input type="checkbox" id="l24" onchange="toggle('l24')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/bigphoto/310/ML82051310_0.jpg" alt="345 Orchard Ave" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,788,000</div>
+    <div class="addr-line">
+      <span class="addr">345 Orchard Ave</span>
+      <span class="city-tag">Sunnyvale 94085</span>
+    </div>
+    <div class="stats">3bd · 2ba · 1,640 sqft <span class="ppsf">$1090/sqft</span></div>
+    <p class="desc">Newly remodeled. <1 mile from Downtown Sunnyvale. Hardwood floors, crown molding, arched entryways, A/C. Quartz kitchen with breakfast bar. …</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=345+Orchard+Ave,+Sunnyvale,+CA+94085" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Sunnyvale/345-Orchard-Ave-94085/home/743386" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="area">
+  <div class="area-header">
+    <div>
+      <h2>Union City</h2>
+      <span class="area-note">🚗 ~20 min via 237 N → 880 N</span>
+    </div>
+    <a class="btn-route" href="https://www.google.com/maps/dir/2822+Montair+Pl,+Union+City,+CA+94587/34905+Limestone+Ct,+Union+City,+CA+94587/34777+Klondike+Ct,+Union+City,+CA+94587/32767+Hilmar+St,+Union+City,+CA+94587/2850+Montair+Way,+Union+City,+CA+94587/4625+Ruth+Way,+Union+City,+CA+94587/4780+Cabello+St,+Union+City,+CA+94587/34907+Limestone+Ct,+Union+City,+CA+94587/410+Monaco+Ave,+Union+City,+CA+94587/34341+Sandburg+Dr,+Union+City,+CA+94587/2977+Miraloma+Way,+Union+City,+CA+94587/4311+Fellows+St,+Union+City,+CA+94587" target="_blank">🗺 Route (12)</a>
+  </div>
+  <div class="cards">
+<div class="card super" id="card-l1">
+  <label class="check-wrap" for="l1">
+    <input type="checkbox" id="l1" onchange="toggle('l1')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/mbpaddedwide/211/genMid.ML82050211_0.jpg" alt="2822 Montair Pl" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-super">🌟 Super</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sat Jun 20, 1:00–4:00pm</div>
+    <div class="price">$1,928,000</div>
+    <div class="addr-line">
+      <span class="addr">2822 Montair Pl</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 3,017 sqft <span class="ppsf">$639/sqft</span></div>
+    <p class="desc">Spacious single family home on Montair Pl.…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=2822+Montair+Pl,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/2822-Montair-Pl-94587/home/826366" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l4">
+  <label class="check-wrap" for="l4">
+    <input type="checkbox" id="l4" onchange="toggle('l4')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/bigphoto/730/41135730_0.jpg" alt="34905 Limestone Ct" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sat Jun 20, 1:30–4:30pm</div>
+    <div class="price">$1,490,000</div>
+    <div class="addr-line">
+      <span class="addr">34905 Limestone Ct</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 2.5ba · 2,008 sqft <span class="ppsf">$742/sqft</span></div>
+    <p class="desc">Tucked away in a desirable court location. New laminate flooring, quartz countertops, island kitchen, walk-in closet, soaking tub. Near Quar…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=34905+Limestone+Ct,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/34905-Limestone-Ct-94587/home/1430237" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l5">
+  <label class="check-wrap" for="l5">
+    <input type="checkbox" id="l5" onchange="toggle('l5')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/bigphoto/320/ML82044320_0.jpg" alt="34777 Klondike Ct" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sat Jun 20, 2:00–4:00pm</div>
+    <div class="price">$1,499,000</div>
+    <div class="addr-line">
+      <span class="addr">34777 Klondike Ct</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 1,997 sqft <span class="ppsf">$751/sqft</span></div>
+    <p class="desc">Premium corner lot, flooded with natural light. Remodeled open-concept kitchen, quartz countertops, gas range. Full bed+bath on first floor.…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=34777+Klondike+Ct,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/34777-Klondike-Ct-94587/home/1209953" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l3">
+  <label class="check-wrap" for="l3">
+    <input type="checkbox" id="l3" onchange="toggle('l3')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/bigphoto/184/41136184_1.jpg" alt="32767 Hilmar St" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sat Jun 20, 1:00–4:00pm</div>
+    <div class="price">$1,598,000</div>
+    <div class="addr-line">
+      <span class="addr">32767 Hilmar St</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 1,968 sqft <span class="ppsf">$812/sqft</span></div>
+    <p class="desc">Step into this exquisitely designed home where the serenity of the outdoors seamlessly integrates with modern elegance. Owned Solar System. …</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=32767+Hilmar+St,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/32767-Hilmar-St-94587/home/1791831" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l2">
+  <label class="check-wrap" for="l2">
+    <input type="checkbox" id="l2" onchange="toggle('l2')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/mbpaddedwide/556/genMid.41138556_1.jpg" alt="2850 Montair Way" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sat Jun 20, 1:00–4:00pm</div>
+    <div class="price">$1,650,000</div>
+    <div class="addr-line">
+      <span class="addr">2850 Montair Way</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 2,441 sqft <span class="ppsf">$676/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=2850+Montair+Way,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/2850-Montair-Way-94587/home/858018" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l12">
+  <label class="check-wrap" for="l12">
+    <input type="checkbox" id="l12" onchange="toggle('l12')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/77/mbpaddedwide/953/genMid.226067953_1.jpg" alt="4625 Ruth Way" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,520,000</div>
+    <div class="addr-line">
+      <span class="addr">4625 Ruth Way</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">5bd · 3ba · 2,138 sqft <span class="ppsf">$711/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=4625+Ruth+Way,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/4625-Ruth-Way-94587/home/1038191" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l15">
+  <label class="check-wrap" for="l15">
+    <input type="checkbox" id="l15" onchange="toggle('l15')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/mbpaddedwide/879/genMid.41133879_1.jpg" alt="4780 Cabello St" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,548,000</div>
+    <div class="addr-line">
+      <span class="addr">4780 Cabello St</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 1,781 sqft <span class="ppsf">$869/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=4780+Cabello+St,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/4780-Cabello-St-94587/home/938314" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l8">
+  <label class="check-wrap" for="l8">
+    <input type="checkbox" id="l8" onchange="toggle('l8')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/mbpaddedwide/729/genMid.41135729_0.jpg" alt="34907 Limestone Ct" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,560,000</div>
+    <div class="addr-line">
+      <span class="addr">34907 Limestone Ct</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 2.5ba · 2,146 sqft <span class="ppsf">$727/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=34907+Limestone+Ct,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/34907-Limestone-Ct-94587/home/1493272" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l10">
+  <label class="check-wrap" for="l10">
+    <input type="checkbox" id="l10" onchange="toggle('l10')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/mbpaddedwide/272/genMid.41136272_0.jpg" alt="410 Monaco Ave" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,575,000</div>
+    <div class="addr-line">
+      <span class="addr">410 Monaco Ave</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 2.5ba · 3,153 sqft <span class="ppsf">$500/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=410+Monaco+Ave,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/410-Monaco-Ave-94587/home/1594617" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l6">
+  <label class="check-wrap" for="l6">
+    <input type="checkbox" id="l6" onchange="toggle('l6')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/bigphoto/427/ML82046427_1.jpg" alt="34341 Sandburg Dr" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,578,888</div>
+    <div class="addr-line">
+      <span class="addr">34341 Sandburg Dr</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 1,997 sqft <span class="ppsf">$791/sqft</span></div>
+    <p class="desc">Parkridge community. Corner lot, solar panels, wraparound backyard, no rear neighbors. Vaulted ceilings, granite kitchen, jetted tub primary…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=34341+Sandburg+Dr,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/34341-Sandburg-Dr-94587/home/1969128" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l16">
+  <label class="check-wrap" for="l16">
+    <input type="checkbox" id="l16" onchange="toggle('l16')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/mbpaddedwide/787/genMid.ML82043787_0.jpg" alt="2977 Miraloma Way" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,590,000</div>
+    <div class="addr-line">
+      <span class="addr">2977 Miraloma Way</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 2,357 sqft <span class="ppsf">$675/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=2977+Miraloma+Way,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/2977-Miraloma-Way-94587/home/1951181" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card" id="card-l9">
+  <label class="check-wrap" for="l9">
+    <input type="checkbox" id="l9" onchange="toggle('l9')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/10/mbpaddedwide/089/genMid.41137089_7.jpg" alt="4311 Fellows St" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,798,000</div>
+    <div class="addr-line">
+      <span class="addr">4311 Fellows St</span>
+      <span class="city-tag">Union City 94587</span>
+    </div>
+    <div class="stats">4bd · 3ba · 2,096 sqft <span class="ppsf">$858/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=4311+Fellows+St,+Union+City,+CA+94587" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Union-City/4311-Fellows-St-94587/home/861364" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="area">
+  <div class="area-header">
+    <div>
+      <h2>Fremont</h2>
+      <span class="area-note">🚗 ~10 min from Union City via 880</span>
+    </div>
+    <a class="btn-route" href="https://www.google.com/maps/dir/14+Viento+Dr,+Fremont,+CA+94536/33866+Juliet+Cir,+Fremont,+CA+94555/38075+Stenhammer+Dr,+Fremont,+CA+94536" target="_blank">🗺 Route (3)</a>
+  </div>
+  <div class="cards">
+<div class="card super" id="card-l26">
+  <label class="check-wrap" for="l26">
+    <input type="checkbox" id="l26" onchange="toggle('l26')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/mbpaddedwide/209/genMid.ML82051209_0.jpg" alt="14 Viento Dr" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-super">🌟 Super</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Today 5–7pm</div>
+    <div class="price">$1,698,888</div>
+    <div class="addr-line">
+      <span class="addr">14 Viento Dr</span>
+      <span class="city-tag">Fremont 94536</span>
+    </div>
+    <div class="stats">3bd · 2ba · 1,762 sqft <span class="ppsf">$964/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=14+Viento+Dr,+Fremont,+CA+94536" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Fremont/14-Viento-Dr-94536/home/1013995" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card super" id="card-l58">
+  <label class="check-wrap" for="l58">
+    <input type="checkbox" id="l58" onchange="toggle('l58')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/mbpaddedwide/232/genMid.ML82050232_0.jpg" alt="33866 Juliet Cir" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-super">🌟 Super</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,798,000</div>
+    <div class="addr-line">
+      <span class="addr">33866 Juliet Cir</span>
+      <span class="city-tag">Fremont 94555</span>
+    </div>
+    <div class="stats">4bd · 2.5ba · 1,717 sqft <span class="ppsf">$1047/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=33866+Juliet+Cir,+Fremont,+CA+94555" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Fremont/33866-Juliet-Cir-94555/home/1476442" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+<div class="card super" id="card-l48">
+  <label class="check-wrap" for="l48">
+    <input type="checkbox" id="l48" onchange="toggle('l48')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/77/mbpaddedwide/660/genMid.226051660_2.jpg" alt="38075 Stenhammer Dr" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-super">🌟 Super</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,899,900</div>
+    <div class="addr-line">
+      <span class="addr">38075 Stenhammer Dr</span>
+      <span class="city-tag">Fremont 94536</span>
+    </div>
+    <div class="stats">3bd · 2.5ba · 2,042 sqft <span class="ppsf">$931/sqft</span></div>
+    
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=38075+Stenhammer+Dr,+Fremont,+CA+94536" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Fremont/38075-Stenhammer-Dr-94536/home/1024905" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="area">
+  <div class="area-header">
+    <div>
+      <h2>South San Francisco</h2>
+      <span class="area-note">🚗 ~40 min from Fremont via 880 N</span>
+    </div>
+    <a class="btn-route" href="https://www.google.com/maps/dir/55+Buena+Vista+Rd,+South+San+Francisco,+CA+94080" target="_blank">🗺 Route (1)</a>
+  </div>
+  <div class="cards">
+<div class="card" id="card-l19">
+  <label class="check-wrap" for="l19">
+    <input type="checkbox" id="l19" onchange="toggle('l19')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/8/bigphoto/371/ML82037371_4.jpg" alt="55 Buena Vista Rd" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      
+    </div>
+  </div>
+  <div class="body">
+    
+    <div class="price">$1,698,000</div>
+    <div class="addr-line">
+      <span class="addr">55 Buena Vista Rd</span>
+      <span class="city-tag">South San Francisco 94080</span>
+    </div>
+    <div class="stats">4bd · 3ba · 2,490 sqft <span class="ppsf">$682/sqft</span></div>
+    <p class="desc">Beautifully updated in desirable Westborough. Cathedral ceilings, marble foyer, Spanish tile fireplace, granite kitchen with island, primary…</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=55+Buena+Vista+Rd,+South+San+Francisco,+CA+94080" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/South-San-Francisco/55-Buena-Vista-Rd-94080/home/1017218" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+<section class="area">
+  <div class="area-header">
+    <div>
+      <h2>Pacifica</h2>
+      <span class="area-note">🚗 ~15 min from South SF via 1 S</span>
+    </div>
+    <a class="btn-route" href="https://www.google.com/maps/dir/356+View+Point+Ct,+Pacifica,+CA+94044" target="_blank">🗺 Route (1)</a>
+  </div>
+  <div class="cards">
+<div class="card" id="card-l20">
+  <label class="check-wrap" for="l20">
+    <input type="checkbox" id="l20" onchange="toggle('l20')">
+    <span class="check-label">Visited</span>
+  </label>
+  <div class="photo-wrap">
+    <img src="https://ssl.cdn-redfin.com/photo/9/bigphoto/874/426118874_0.jpg" alt="356 View Point Ct" loading="lazy">
+    <div class="badges">
+      <span class="badge badge-fav">⭐ Fav</span>
+      <span class="badge open">🗓 Open</span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="open-house">🗓 Sun Jun 21, 2:00–4:00pm</div>
+    <div class="price">$1,698,000</div>
+    <div class="addr-line">
+      <span class="addr">356 View Point Ct</span>
+      <span class="city-tag">Pacifica 94044</span>
+    </div>
+    <div class="stats">3bd · 2.5ba · 2,100 sqft <span class="ppsf">$809/sqft</span></div>
+    <p class="desc">Skyridge community. Vaulted ceilings, Viking stove, hardwood floors, loft (convertible to 4th bd), spacious backyard. Minutes from Pacifica …</p>
+    <div class="actions">
+      <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=356+View+Point+Ct,+Pacifica,+CA+94044" target="_blank">📍 Maps</a>
+      <a class="btn-rf" href="https://www.redfin.com/CA/Pacifica/356-View-Point-Ct-94044/home/2040128" target="_blank">Redfin ↗</a>
+    </div>
+  </div>
+</div>
+  </div>
+</section>
+
+<footer>Tap "Visited" when you've seen it · Data from Redfin · June 19, 2026</footer>
+
+<script>
+  // Restore checkboxes from localStorage
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    if (localStorage.getItem(cb.id) === '1') {
+      cb.checked = true;
+      document.getElementById('card-' + cb.id)?.classList.add('visited');
+    }
+  });
+
+  function toggle(id) {
+    const cb = document.getElementById(id);
+    const card = document.getElementById('card-' + id);
+    if (cb.checked) {
+      localStorage.setItem(id, '1');
+      card?.classList.add('visited');
+    } else {
+      localStorage.removeItem(id);
+      card?.classList.remove('visited');
+    }
+  }
+</script>
+</body>
+</html>
